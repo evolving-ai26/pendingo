@@ -21,6 +21,8 @@ _load_env()
 TOKEN_FILE = os.path.join(ROOT, "token.json")                 # terminal: your own Google login
 CREDS_FILE = os.path.join(ROOT, "credentials.json")           # "Desktop app" OAuth client
 WEB_CREDS_FILE = os.path.join(ROOT, "web_credentials.json")   # "Web application" OAuth client
+if os.path.exists("/etc/secrets/web_credentials.json"):         # hosting: secret files live in /etc/secrets
+    WEB_CREDS_FILE = "/etc/secrets/web_credentials.json"
 USER_TOKENS_DIR = os.path.join(ROOT, "user_tokens")           # website: one Google token per user
 
 # --- Gemini ---
