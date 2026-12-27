@@ -1,0 +1,13 @@
+# The "receptionist": one public door, three rooms behind it.
+:{$PORT:8080} {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+	handle_path /assistant/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		root * /app/site
+		file_server
+	}
+}

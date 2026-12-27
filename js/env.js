@@ -1,6 +1,9 @@
-/* Deployment settings: the ONLY file you edit when the site moves to a real domain.
-   Loaded first, before the rest of the code. Leave the defaults while testing on your own computer. */
-window.PENDINGO = {
-  pbUrl: 'http://127.0.0.1:8090',          // PocketBase (logins + tasks), e.g. 'https://db.pendingo.example.com'
-  assistantUrl: 'http://127.0.0.1:8787'    // assistant server (AI), e.g. 'https://api.pendingo.example.com'
-};
+/* Deployment settings. Loaded first, before the rest of the code.
+   On your own computer it uses the local servers. On a real website (one address for everything)
+   it automatically uses that same address, so you normally don't edit anything here. */
+(function () {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  window.PENDINGO = local
+    ? { pbUrl: 'http://127.0.0.1:8090', assistantUrl: 'http://127.0.0.1:8787' }
+    : { pbUrl: location.origin, assistantUrl: location.origin + '/assistant' };
+})();
