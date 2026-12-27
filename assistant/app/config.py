@@ -33,7 +33,7 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")   # 2.5 models a
 # On your PC the defaults are fine. When you deploy, set these in .env (see README "Deploy settings").
 HOST = os.environ.get("ASSISTANT_HOST", "127.0.0.1")        # "0.0.0.0" = reachable from the internet (put HTTPS in front)
 PORT = int(os.environ.get("ASSISTANT_PORT", "8787"))
-PUBLIC_URL = os.environ.get("ASSISTANT_PUBLIC_URL", f"http://127.0.0.1:{PORT}").rstrip("/")   # e.g. https://api.pendingo.example.com
+PUBLIC_URL = os.environ.get("ASSISTANT_PUBLIC_URL", f"http://127.0.0.1:{PORT}").strip().rstrip("/")   # e.g. https://api.pendingo.example.com
 REDIRECT_URI = PUBLIC_URL + "/google/callback"              # must match the Google Console exactly
 OWNER_EMAIL = os.environ.get("OWNER_EMAIL", "").strip().lower()    # optional: only this user may chat
 CONFIRM_TIMEOUT = 120   # seconds to wait for Allow / Deny before treating it as Deny
