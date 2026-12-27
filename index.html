@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendingo | Tasks, focus and progress in one place</title>
+  <meta name="description" content="Pendingo is a personal task manager with a calendar, focus timer, analytics and an assistant that can manage your tasks." />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- Apply the theme before first paint (no flash). First visit: match the device once, then remember it. -->
+  <script>(function(){var d=document.documentElement,k='automate_task_theme',t;try{t=localStorage.getItem(k)}catch(e){}if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{localStorage.setItem(k,t)}catch(e){}}d.dataset.theme=t})();</script>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/motion.css" />
+  <link rel="stylesheet" href="css/season.css" />
+  <link rel="stylesheet" href="css/theme-light.css" />
+</head>
+<body>
+
+  <!-- Icon set: used as <svg class="ico"><use href="#i-NAME"/></svg> -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <!-- THE LOGO: "11" with eyes, used for both the app and the assistant.
+         Colours come from CSS (css/style.css, section 17): mark = body, mark-iris = eyes, mark-ink = pupils, mark-brow = eyebrows.
+         Use: <svg class="mark"><use href="#i-mark"/></svg> -->
+    <defs><linearGradient id="markShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+    <symbol id="i-mark" viewBox="0 0 64 64">
+      <g transform="translate(.6 0)">
+        <g fill="var(--mark)"><path d="M20 7h5.2a3.6 3.6 0 0 1 3.6 3.6V53a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V30.5H9a4 4 0 0 1-4-4v-5.2c0-1.6.6-3 1.8-4.1l9.6-8.8A5.4 5.4 0 0 1 20 7z"/><path d="M20 7h5.2a3.6 3.6 0 0 1 3.6 3.6V53a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V30.5H9a4 4 0 0 1-4-4v-5.2c0-1.6.6-3 1.8-4.1l9.6-8.8A5.4 5.4 0 0 1 20 7z" transform="translate(24.4 0)"/></g>
+        <g fill="url(#markShade)"><path d="M20 7h5.2a3.6 3.6 0 0 1 3.6 3.6V53a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V30.5H9a4 4 0 0 1-4-4v-5.2c0-1.6.6-3 1.8-4.1l9.6-8.8A5.4 5.4 0 0 1 20 7z"/><path d="M20 7h5.2a3.6 3.6 0 0 1 3.6 3.6V53a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V30.5H9a4 4 0 0 1-4-4v-5.2c0-1.6.6-3 1.8-4.1l9.6-8.8A5.4 5.4 0 0 1 20 7z" transform="translate(24.4 0)"/></g>
+        <g fill="#fff" stroke="var(--mark-ink)" stroke-opacity=".28" stroke-width=".8"><ellipse cx="20.6" cy="35.6" rx="9.4" ry="11"/><ellipse cx="42" cy="35.6" rx="9.4" ry="11"/></g>
+        <g fill="var(--mark-iris)"><ellipse cx="18.8" cy="36.4" rx="5" ry="6.2"/><ellipse cx="40.2" cy="36.4" rx="5" ry="6.2"/></g>
+        <g fill="var(--mark-ink)"><ellipse cx="18.8" cy="36.2" rx="3.6" ry="4.6"/><ellipse cx="40.2" cy="36.2" rx="3.6" ry="4.6"/></g>
+        <g fill="#fff"><circle cx="20.6" cy="33.6" r="1.5"/><circle cx="42" cy="33.6" r="1.5"/></g>
+        <g fill="none" stroke="var(--mark-brow)" stroke-width="4" stroke-linecap="round"><path d="M8.6 23.6C13 19.6 19.4 18.2 26.4 19.2"/><path d="M36 19.2C43 18.2 49.6 19.6 54 23.6"/></g>
+      </g>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.5 2.5 4.7-5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5a2.5 2.5 0 0 1-1-2z"/><path d="M8.5 10h7"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M5 20h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6v.01M4.5 12v.01M4.5 18v.01"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m4 16 5-5 4 4 7-8M15 7h5v5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5"/></symbol>
+  </svg>
+
+
+  <!-- Shared New Year sparkle layer (login & app) -->
+  <canvas id="sparkleCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- ===== 1. NEW YEAR LOGIN / SIGNUP SCREEN ===== -->
+  <section id="authScreen" class="auth-screen">
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="goo">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
+          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        </filter>
+      </defs>
+    </svg>
+    <div class="liquid" aria-hidden="true">
+      <div class="auth-orb orb-1"></div>
+      <div class="auth-orb orb-2"></div>
+      <div class="auth-orb orb-3"></div>
+      <div class="auth-orb orb-4"></div>
+      <div class="auth-orb orb-5"></div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-top-row">
+        <div class="auth-brand">
+          <span class="logo-icon"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>
+          <span>Pendingo</span>
+        </div>
+        <div class="auth-actions">
+          <button type="button" data-theme-toggle></button>
+          <button type="button" id="authSparkleToggle" class="mini-pill" aria-pressed="true">Sparkles on</button>
+        </div>
+      </div>
+
+      <!-- New Year countdown inside Login -->
+      <div class="login-xmas-box ny-box" id="loginNyBox">
+        <div class="login-xmas-head">
+          <span id="authNyTitle">Countdown to 2027</span>
+          <button type="button" id="authCelebrateBtn" class="xmas-sparkle-btn">Celebrate</button>
+        </div>
+        <p class="ny-message" id="authNyMessage">New year, clean slate. Plan your first wins before the clock strikes midnight.</p>
+        <div class="xmas-timer-grid" id="authNyTimer">
+          <div class="xmas-unit"><strong id="authDays">00</strong><small>Days</small></div>
+          <div class="xmas-unit"><strong id="authHours">00</strong><small>Hrs</small></div>
+          <div class="xmas-unit"><strong id="authMins">00</strong><small>Min</small></div>
+          <div class="xmas-unit"><strong id="authSecs">00</strong><small>Sec</small></div>
+        </div>
+      </div>
+
+      <h1 id="authHeading">Welcome back</h1>
+      <p class="muted" id="authSubtext">Sign in to sync your tasks, focus sessions, and analytics.</p>
+
+      <div class="auth-tabs" role="group" aria-label="Sign in or create an account">
+        <button type="button" class="auth-tab active" aria-pressed="true" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" aria-pressed="false" data-auth-mode="signup" data-runaway>Create Account</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="field" id="authNameWrap" hidden>
+          <label for="authName">Your Name</label>
+          <div class="input-wrap"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><input type="text" id="authName" placeholder="e.g. Sam" autocomplete="name" /></div>
+        </div>
+
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <div class="input-wrap"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg><input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" required /></div>
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <div class="pass-wrap input-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="authPassword" placeholder="Minimum 8 characters" autocomplete="current-password" required />
+            <button type="button" id="togglePass" class="pass-eye" aria-label="Show or hide password"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+        </div>
+
+        <p class="form-error" id="authError" role="alert"></p>
+
+        <button type="submit" class="btn primary full-btn magnetic" id="authSubmitBtn">
+          <span>Sign In</span><span class="spoke" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <p class="auth-foot">Your tasks are private to your account.</p>
+    </div>
+  </section>
+
+  <!-- ===== 2. MAIN WORKSPACE (Shown after login) ===== -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="logo"><span class="logo-icon"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span> Pendingo</div>
+
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-section="dashboard"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg> <span>Dashboard</span></button>
+        <button class="nav-item" data-section="tasks"><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg> <span>My Tasks</span><span class="nav-badge" id="navTasksBadge" hidden>0</span></button>
+        <button class="nav-item" data-section="calendar"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> <span>Calendar</span></button>
+        <button class="nav-item nav-assistant" data-section="assistant"><svg class="mark nav-bot" aria-hidden="true"><use href="#i-mark"/></svg> <span>AI Assistant</span></button>
+        <button class="nav-item" data-section="analytics"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg> <span>Analytics</span></button>
+        <button class="nav-item" data-section="activity"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> <span>Activity</span></button>
+        <button class="nav-item" data-section="settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> <span>Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-profile">
+          <div class="avatar" id="sideAvatar">U</div>
+          <div class="profile-info">
+            <strong id="sideName">User</strong>
+            <small id="sideEmail">user@example.com</small>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn logout-btn"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Log Out</button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open or close menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="search-box">
+          <input type="search" id="globalSearch" placeholder="Search tasks... (Ctrl + K)" aria-label="Search tasks" />
+        </div>
+        <span class="topbar-date" id="currentDate"></span>
+        <button type="button" data-theme-toggle></button>
+        <div class="notif-wrap">
+          <button id="notifBtn" class="icon-btn" aria-label="Notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span id="notifCount" class="badge">0</span></button>
+          <div id="notifPanel" class="notif-panel hidden"></div>
+        </div>
+        <span class="welcome-small">Hey, <strong id="topName">User</strong></span>
+        <div class="avatar" id="topAvatar">U</div>
+      </header>
+
+      <main>
+
+        <!-- ===== DASHBOARD ===== -->
+        <section id="dashboard" class="page active" aria-labelledby="dashTitle">
+          <div class="hero-banner">
+            <div>
+              <div class="greeting-pill">
+                <span id="greetingTag">Focus Mode</span>
+                <button type="button" id="shuffleGreeting" class="shuffle-btn" title="New greeting" aria-label="New greeting"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+              </div>
+              <h1 id="dashTitle">Let’s make today count.</h1>
+              <p class="muted" id="dashSubtitle"></p>
+            </div>
+
+            <!-- Interactive Pomodoro Focus Widget -->
+            <div class="focus-widget">
+              <div class="focus-top">
+                <span class="focus-label" id="focusModeLabel">Deep Focus (25m)</span>
+                <button type="button" id="focusModeSwitch" class="mini-pill">Break 5m</button>
+              </div>
+              <div class="focus-clock" id="focusClock">25:00</div>
+              <div class="focus-controls">
+                <button type="button" id="focusStartBtn" class="btn primary sm">Start</button>
+                <button type="button" id="focusResetBtn" class="btn sm">Reset</button>
+              </div>
+              <!-- Prototype only: shows the planned options, nothing rings or notifies yet -->
+              <div class="focus-alerts" role="group" aria-label="When the timer ends (prototype preview)">
+                <button type="button" class="mini-pill" data-focus-preview="Alarm"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Alarm</button>
+                <button type="button" class="mini-pill" data-focus-preview="Notification"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg> Notify</button>
+                <span class="proto-tag">Prototype</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== NEW YEAR EVENT & COUNTDOWN CARD ===== -->
+          <article class="snowman-event ny-event" aria-labelledby="nyEventTitle">
+            <div class="snowman-visual" aria-hidden="true">
+              <div class="snowman-badge">New Year</div>
+              <div class="snowman-art" id="nyArt">🥂</div>
+              <span class="snowman-caption" id="nyMood">Here's to a productive year!</span>
+            </div>
+
+            <div class="snowman-content">
+              <div class="snowman-header">
+                <h2 id="nyEventTitle">Fresh Start Sprint · Countdown to 2027</h2>
+                <span class="festive-pill" id="resolutionCounter">0 resolutions planned</span>
+              </div>
+
+              <div class="app-xmas-countdown">
+                <span class="xmas-cd-label" id="appNyLabel">Time until New Year (Jan 1):</span>
+                <div class="xmas-timer-grid compact">
+                  <div class="xmas-unit"><strong id="appDays">00</strong><small>Days</small></div>
+                  <div class="xmas-unit"><strong id="appHours">00</strong><small>Hrs</small></div>
+                  <div class="xmas-unit"><strong id="appMins">00</strong><small>Min</small></div>
+                  <div class="xmas-unit"><strong id="appSecs">00</strong><small>Sec</small></div>
+                </div>
+              </div>
+
+              <p class="snowman-desc">
+                Turn your resolutions into real tasks, launch a fireworks burst, or switch the sparkles off any time.
+              </p>
+
+              <div class="snowman-actions">
+                <button type="button" id="fireworksBtn" class="btn primary sm">Launch fireworks</button>
+                <button type="button" id="addResolutionBtn" class="btn sm">Add resolution task</button>
+                <button type="button" id="appSparkleToggle" class="btn sm" aria-pressed="true">Sparkles: on</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Quick Add Bar -->
+          <form id="quickAddForm" class="quick-add-bar">
+            <input type="text" id="quickTaskInput" placeholder="Quick-add a task and hit Enter..." />
+            <input type="time" id="quickTime" class="quick-time" aria-label="Time (optional)" title="Time (optional)" />
+            <select id="quickPriority" aria-label="Quick priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <button type="submit" class="btn primary">Add</button>
+          </form>
+
+          <div class="card-grid">
+            <article class="stat-card"><span class="stat-icon blue"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></span><div><p>Total Tasks</p><strong id="statTotal">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon green"><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg></span><div><p>Completed</p><strong id="statDone">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon orange"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><div><p>Pending</p><strong id="statPending">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon purple"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg></span><div><p>Productivity Score</p><strong id="statScore">0%</strong></div></article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Up next</h2>
+              <button type="button" class="link-btn" data-jump="tasks">View all →</button>
+            </div>
+            <div id="upcomingList"></div>
+          </article>
+        </section>
+
+        <!-- ===== TASKS ===== -->
+        <section id="tasks" class="page" aria-labelledby="tasksTitle">
+          <h1 id="tasksTitle">My Tasks</h1>
+          <p class="muted">Add, edit and organise everything on your board.</p>
+
+          <article class="panel">
+            <h2 id="formTitle">Add a task</h2>
+            <form id="taskForm" novalidate>
+              <input type="hidden" id="taskId" />
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="taskTitle">Task title</label>
+                  <input type="text" id="taskTitle" placeholder="e.g. Finish project report" />
+                </div>
+                <div class="field">
+                  <label for="taskCategory">Category</label>
+                  <select id="taskCategory">
+                    <option>Work</option><option>Personal</option><option>Study</option><option>Health</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="taskPriority">Priority</label>
+                  <select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+                </div>
+                <div class="field">
+                  <label for="taskDue">Due date</label>
+                  <input type="date" id="taskDue" />
+                </div>
+                <div class="field">
+                  <label for="taskTime">Time <span class="optional">(optional)</span></label>
+                  <input type="time" id="taskTime" />
+                </div>
+              </div>
+              <p class="form-error" id="taskError" role="alert"></p>
+              <div class="btn-row">
+                <button type="submit" class="btn primary" id="taskSubmit">Add task</button>
+                <button type="button" class="btn" id="taskCancel" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="toolbar">
+            <input type="search" id="taskSearch" placeholder="Search tasks..." aria-label="Search in task list" />
+            <select id="taskFilter" aria-label="Filter tasks">
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="taskSort" aria-label="Sort tasks">
+              <option value="due">Sort by due date</option>
+              <option value="priority">Sort by priority</option>
+            </select>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <!-- ===== CALENDAR ===== -->
+        <section id="calendar" class="page" aria-labelledby="calTitle">
+          <h1 id="calTitle">Calendar</h1>
+          <p class="muted">Click any date to inspect scheduled tasks.</p>
+          <div class="cal-layout">
+            <article class="panel">
+              <div class="cal-header">
+                <button class="icon-btn" id="prevMonth" aria-label="Previous month"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+                <h2 id="calMonth"></h2>
+                <button class="icon-btn" id="nextMonth" aria-label="Next month"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+              </div>
+              <div class="cal-grid cal-days"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+            </article>
+            <article class="panel">
+              <h2 id="selectedDateTitle">Tasks</h2>
+              <div id="selectedDateTasks"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===== AI ASSISTANT ===== -->
+        <section id="assistant" class="page" aria-labelledby="aiTitle">
+          <div class="bot-header">
+            <svg class="mark bot-hero" aria-hidden="true"><use href="#i-mark"/></svg>
+            <div>
+              <h1 id="aiTitle">AI Assistant</h1>
+              <p class="bot-status"><span class="bot-dot" id="botDot"></span> <span id="botStatusText">Checking connection…</span></p>
+              <p class="bot-status google-row">
+                <span id="googleStatusText">Google: checking…</span>
+                <button type="button" class="btn sm primary" id="googleConnectBtn" hidden>Connect Google</button>
+                <button type="button" class="btn sm" id="googleDisconnectBtn" hidden>Disconnect</button>
+              </p>
+            </div>
+          </div>
+          <p class="muted">Reads and sends email, manages your Google Calendar and your tasks. It always asks before sending, deleting or scheduling.</p>
+          <article class="panel chat">
+            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+            <div class="prompts" id="suggestedPrompts">
+              <button type="button" class="chip">Plan my day</button>
+              <button type="button" class="chip">Show my unread emails</button>
+              <button type="button" class="chip">What's on my calendar this week?</button>
+              <button type="button" class="chip">Add task: Review 2027 goals tomorrow high priority</button>
+              <button type="button" class="chip">Show my tasks</button>
+            </div>
+            <form id="chatForm" class="chat-form">
+              <label class="sr-only" for="chatInput">Message</label>
+              <input type="text" id="chatInput" placeholder="Ask about your email, calendar or tasks…" autocomplete="off" />
+              <button type="submit" class="btn primary">Send</button>
+            </form>
+          </article>
+        </section>
+
+        <!-- ===== ANALYTICS ===== -->
+        <section id="analytics" class="page" aria-labelledby="anTitle">
+          <h1 id="anTitle">Productivity Analytics</h1>
+          <p class="muted">Real-time completion trends across your workspace.</p>
+          <div class="card-grid">
+            <article class="stat-card"><span class="stat-icon green"><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg></span><div><p>Total completed</p><strong id="anDone">0</strong></div></article>
+            <article class="stat-card"><span class="stat-icon blue"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg></span><div><p>Completion rate</p><strong id="anPercent">0%</strong></div></article>
+            <article class="stat-card"><span class="stat-icon purple"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span><div><p>Completed today</p><strong id="anToday">0</strong></div></article>
+          </div>
+          <div class="two-col">
+            <article class="panel"><h2>Weekly overview</h2><div id="weekChart" class="week-chart"></div></article>
+            <article class="panel"><h2>Progress by priority</h2><div id="priorityBars"></div></article>
+          </div>
+        </section>
+
+        <!-- ===== ACTIVITY ===== -->
+        <section id="activity" class="page" aria-labelledby="activityTitle">
+          <div class="page-head">
+            <div>
+              <h1 id="activityTitle">Activity</h1>
+              <p class="muted">Every task added, edited, completed or deleted, including by the Assistant.</p>
+            </div>
+            <span class="live-pill" id="livePill" title="Real-time sync status">Offline</span>
+          </div>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Recent activity</h2>
+              <button type="button" class="link-btn" id="clearActivityBtn">Clear history</button>
+            </div>
+            <ul class="activity-list" id="activityList"></ul>
+          </article>
+        </section>
+
+        <!-- ===== SETTINGS ===== -->
+        <section id="settings" class="page" aria-labelledby="setTitle">
+          <div class="page-head">
+            <div>
+              <h1 id="setTitle">Settings</h1>
+              <p class="muted">Manage your profile, appearance, notifications and data.</p>
+            </div>
+            <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="settings-layout">
+            <nav class="settings-nav" aria-label="Settings sections">
+              <a href="#set-profile" class="active"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> <span>Profile</span></a>
+              <a href="#set-appearance"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg> <span>Appearance</span></a>
+              <a href="#set-notifications"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg> <span>Notifications</span></a>
+              <a href="#set-data"><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg> <span>Data &amp; sync</span></a>
+              <a href="#set-about"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg> <span>About</span></a>
+              <a href="#set-account"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> <span>Account</span></a>
+            </nav>
+
+            <div class="settings-stack">
+              <!-- Profile -->
+              <article class="panel settings-card" id="set-profile" aria-labelledby="setProfileTitle">
+                <header class="settings-card-head">
+                  <h2 id="setProfileTitle">Profile</h2>
+                  <p>How you appear across the workspace.</p>
+                </header>
+                <div class="profile-summary">
+                  <div class="avatar avatar-lg" id="setAvatar">U</div>
+                  <div class="profile-summary-text">
+                    <strong id="setSummaryName">User</strong>
+                    <small id="setSummaryEmail"></small>
+                    <small id="setMemberSince"></small>
+                  </div>
+                </div>
+                <form id="settingsForm" novalidate>
+                  <div class="form-grid two">
+                    <div class="field"><label for="setName">Display name</label><input type="text" id="setName" maxlength="60" autocomplete="name" /></div>
+                    <div class="field">
+                      <label for="setEmail">Account email</label>
+                      <input type="email" id="setEmail" disabled aria-describedby="setEmailHint" />
+                      <small class="field-hint" id="setEmailHint">Your sign-in email can't be changed here.</small>
+                    </div>
+                  </div>
+                  <p class="form-error" id="settingsError" role="alert"></p>
+                  <div class="settings-actions"><button type="submit" class="btn primary" id="saveProfileBtn">Save profile</button></div>
+                </form>
+              </article>
+
+              <!-- Appearance -->
+              <article class="panel settings-card" id="set-appearance" aria-labelledby="setAppearanceTitle">
+                <header class="settings-card-head">
+                  <h2 id="setAppearanceTitle">Appearance</h2>
+                  <p>Theme and visual effects. Saved automatically.</p>
+                </header>
+                <fieldset class="theme-choice">
+                  <legend class="setting-title">Theme</legend>
+                  <label class="theme-option"><input type="radio" name="themePref" value="light" /><span class="theme-swatch light" aria-hidden="true"></span><span>Light</span></label>
+                  <label class="theme-option"><input type="radio" name="themePref" value="dark" /><span class="theme-swatch dark" aria-hidden="true"></span><span>Dark</span></label>
+                </fieldset>
+                <div class="setting-row">
+                  <div><label class="setting-title" for="setSparkles">Seasonal sparkles</label><p class="setting-desc">Gently falling New Year sparkles in the background.</p></div>
+                  <span class="switch"><input type="checkbox" role="switch" id="setSparkles" checked/><span class="switch-ui" aria-hidden="true"></span></span>
+                </div>
+                <div class="setting-row">
+                  <div><label class="setting-title" for="setCelebrate">Celebration effects</label><p class="setting-desc">Confetti when you sign in, finish a focus session or complete a task.</p></div>
+                  <span class="switch"><input type="checkbox" role="switch" id="setCelebrate" checked/><span class="switch-ui" aria-hidden="true"></span></span>
+                </div>
+              </article>
+
+              <!-- Notifications -->
+              <article class="panel settings-card" id="set-notifications" aria-labelledby="setNotifTitle">
+                <header class="settings-card-head">
+                  <h2 id="setNotifTitle">Notifications</h2>
+                  <p>Choose what the bell, toasts and sidebar tell you about.</p>
+                </header>
+                <div class="setting-row">
+                  <div><label class="setting-title" for="setNotif">Due-date reminders</label><p class="setting-desc">Show overdue tasks and tasks due today in the notification bell.</p></div>
+                  <span class="switch"><input type="checkbox" role="switch" id="setNotif" checked/><span class="switch-ui" aria-hidden="true"></span></span>
+                </div>
+                <div class="setting-row">
+                  <div><label class="setting-title" for="setNewTaskAlerts">New task alerts</label><p class="setting-desc">Toast and a sidebar badge when a task is added, including by the Assistant or another device.</p></div>
+                  <span class="switch"><input type="checkbox" role="switch" id="setNewTaskAlerts" checked/><span class="switch-ui" aria-hidden="true"></span></span>
+                </div>
+              </article>
+
+              <!-- Data & sync -->
+              <article class="panel settings-card" id="set-data" aria-labelledby="setDataTitle">
+                <header class="settings-card-head">
+                  <h2 id="setDataTitle">Data &amp; sync</h2>
+                  <p>Your tasks sync in real time across tabs, devices and the Assistant.</p>
+                </header>
+                <dl class="info-list">
+                  <div><dt>Server</dt><dd id="infoServer">127.0.0.1:8090</dd></div>
+                  <div><dt>Live sync</dt><dd id="infoSync">Offline</dd></div>
+                  <div><dt>Tasks stored</dt><dd id="infoTaskCount">0</dd></div>
+                </dl>
+                <div class="settings-actions">
+                  <button type="button" class="btn" id="exportJsonBtn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Export JSON</button>
+                  <button type="button" class="btn" id="exportCsvBtn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Export CSV</button>
+                </div>
+              </article>
+
+              <!-- About -->
+              <article class="panel settings-card" id="set-about" aria-labelledby="setAboutTitle">
+                <header class="settings-card-head">
+                  <h2 id="setAboutTitle">About Pendingo</h2>
+                  <p>A personal task manager with live sync and an assistant that can manage your tasks for you.</p>
+                </header>
+                <dl class="info-list">
+                  <div><dt>What it does</dt><dd>Plan, prioritise and track tasks with a dashboard, calendar, focus timer and analytics.</dd></div>
+                  <div><dt>Assistant</dt><dd>Adds, completes, reopens and deletes tasks from chat, in the app or from the desktop assistant.</dd></div>
+                  <div><dt>Backend</dt><dd>PocketBase. Only you can read or change your tasks.</dd></div>
+                  <div><dt>Shortcuts</dt><dd><kbd>Ctrl</kbd> + <kbd>K</kbd> search tasks · <kbd>Esc</kbd> close dialogs</dd></div>
+                  <div><dt>Version</dt><dd>1.2</dd></div>
+                </dl>
+              </article>
+
+              <!-- Account -->
+              <article class="panel settings-card danger-zone" id="set-account" aria-labelledby="setAccountTitle">
+                <header class="settings-card-head">
+                  <h2 id="setAccountTitle">Account</h2>
+                  <p>Sign out of this device. Your tasks stay saved in your account.</p>
+                </header>
+                <div class="settings-actions"><button type="button" class="btn" id="settingsLogoutBtn"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Sign out</button></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="footer">© <span id="footerYear">2026</span> Pendingo</footer>
+    </div>
+  </div>
+
+  <!-- Floating bot: always bottom-right in the workspace, opens the AI Assistant page -->
+  <button type="button" id="botFab" class="bot-fab" aria-label="Open AI Assistant" title="AI Assistant">
+    <svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg>
+  </button>
+
+  <!-- Confetti Canvas & Toast -->
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Login -> home transition -->
+  <div id="transitionVeil" class="veil" aria-hidden="true">
+    <div class="veil-inner">
+      <span class="logo-icon"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span>
+      <span class="spoke spoke-lg"></span>
+    </div>
+  </div>
+
+  <!-- App code, in load order (each file shares one global scope; keep this order) -->
+  <script src="js/motion.js"></script>
+  <script src="js/env.js"></script>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/pocketbase.js"></script>
+  <script src="js/core/helpers.js"></script>
+  <script src="js/features/seasonal.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/features/auth.js"></script>
+  <script src="js/features/navigation.js"></script>
+  <script src="js/features/task-store.js"></script>
+  <script src="js/features/realtime.js"></script>
+  <script src="js/features/task-list.js"></script>
+  <script src="js/features/dashboard.js"></script>
+  <script src="js/features/calendar.js"></script>
+  <script src="js/features/assistant.js"></script>
+  <script src="js/features/analytics.js"></script>
+  <script src="js/features/settings.js"></script>
+  <script src="js/features/notifications.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

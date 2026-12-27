@@ -1,0 +1,61 @@
+/* =====================================================================
+   LIGHT THEME: cement + orange  (loaded last; dark theme is untouched)
+   Change the light palette here.
+   ===================================================================== */
+html:not([data-theme="dark"]) {
+  --accent: #b9532f;
+  --accent-rgb: 185, 83, 47;
+  --accent-2: #c9653f;
+  --bg: #edeae2;
+  --app-gradient: linear-gradient(135deg, #f3f0e8 0%, #ebe7de 55%, #e4dfd3 100%);
+  --topbar-gradient: linear-gradient(90deg, rgba(246, 244, 238, 0.94), rgba(240, 237, 229, 0.94));
+  --card: #fbfaf7;
+  --panel-gradient: linear-gradient(180deg, #fcfbf8 0%, #f8f6f0 100%);
+  --text: #26231f;
+  --navy: #26231f;
+  --muted: #68635a;
+  --border: #dbd6ca;
+  --shadow: 0 6px 20px rgba(62, 52, 40, 0.07);
+  --shadow-lg: 0 18px 40px rgba(62, 52, 40, 0.15);
+  --glass: rgba(251, 250, 247, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --gold: #a8481f;
+  --festive-a: #e08a63;
+  --festive-b: #b5ada0;
+  /* Event card + countdown */
+  --ev-bg: radial-gradient(circle at 0% 0%, rgba(224, 138, 99, 0.28), transparent 50%),
+           linear-gradient(135deg, #fbf3ec, #efeae0);
+  --ev-border: rgba(var(--accent-rgb), 0.28);
+  --ev-tile: linear-gradient(160deg, #b9532f, #933d1b);
+  --ev-inner: rgba(255, 255, 255, 0.6);
+  --ev-pill: linear-gradient(135deg, #b9532f, #a8481f);
+  --ev-pill-text: #fff;
+
+  /* Sidebar */
+  .sidebar { background: linear-gradient(180deg, #dfdbd0 0%, #d5d0c3 100%); color: var(--text); border-right: 1px solid #cbc5b6; }
+  .nav-item { color: #4d483f; }
+  .nav-item:hover { background: rgba(62, 52, 40, 0.08); color: var(--text); }
+  .nav-item.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .sidebar-footer { border-top-color: rgba(62, 52, 40, 0.16); }
+  .sidebar-profile small { color: #5b564c; }
+  .sidebar :focus-visible { outline-color: var(--accent); }
+  .btn.logout-btn { background: rgba(255, 255, 255, 0.5); border-color: rgba(62, 52, 40, 0.18); color: var(--text); }
+  .btn.logout-btn:hover { background: rgba(239, 68, 68, 0.14); border-color: rgba(185, 28, 28, 0.4); }
+  .live-pill { color: var(--muted); }
+  .live-pill.on { color: #04694a; }
+
+  /* Tinted surfaces that were blue/violet */
+  .hero-banner { background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), rgba(214, 207, 192, 0.55)); }
+  .stat-icon.blue { background: #e4dfd3; }
+  .stat-icon.purple { background: #f3d9cb; }
+  .chip { background: #f3e0d5; color: #93401f; }
+  .chip:hover { background: #ecd0c0; }
+
+  /* Login + New Year card */
+  .auth-screen {
+    background: radial-gradient(circle at 14% 18%, rgba(224, 138, 99, 0.24), transparent 42%),
+                radial-gradient(circle at 86% 80%, rgba(150, 142, 126, 0.25), transparent 48%),
+                var(--app-gradient);
+  }
+  .orb-5 { background: #ddb59c; }
+}

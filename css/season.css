@@ -1,0 +1,63 @@
+/* =====================================================================
+   SEASONAL THEME: New Year
+   Loaded last. Swap this one file to change the seasonal look.
+   ===================================================================== */
+:root {
+  --gold: #e0a106;
+  --gold-soft: #fde68a;
+  --festive-a: #f5b301;
+  --festive-b: #d946ef;
+}
+
+/* Event colours, DARK theme: midnight, violet and gold. The light set is in theme-light.css. */
+[data-theme="dark"] {
+  --gold: #fcd34d;
+  --festive-a: #4f46e5;
+  --festive-b: #7c3aed;
+  --ev-bg: radial-gradient(circle at 0% 0%, rgba(124, 99, 255, 0.3), transparent 48%),
+           radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.2), transparent 50%),
+           linear-gradient(135deg, #151c38, #0f172a);
+  --ev-border: rgba(148, 130, 255, 0.32);
+  --ev-tile: linear-gradient(160deg, #6d4ff0, #2f55c8);
+  --ev-inner: rgba(9, 14, 26, 0.5);
+  --ev-pill: linear-gradient(135deg, #fde68a, #f5b301);
+  --ev-pill-text: #2a1a00;
+}
+
+/* Login background: champagne gold, midnight blue and violet */
+.auth-screen {
+  background: radial-gradient(circle at 14% 18%, rgba(245, 179, 1, 0.18), transparent 42%),
+              radial-gradient(circle at 86% 20%, rgba(var(--accent-rgb), 0.18), transparent 45%),
+              radial-gradient(circle at 50% 92%, rgba(217, 70, 239, 0.12), transparent 48%),
+              var(--app-gradient);
+}
+[data-theme="dark"] .auth-screen {
+  background: radial-gradient(circle at 14% 18%, rgba(124, 99, 255, 0.2), transparent 42%),
+              radial-gradient(circle at 86% 20%, rgba(59, 130, 246, 0.16), transparent 45%),
+              var(--app-gradient);
+}
+.orb-1 { background: var(--festive-a); }
+.orb-2 { background: var(--accent); }
+.orb-3 { background: var(--festive-b); }
+.orb-5 { background: #38bdf8; }
+
+/* Countdown box */
+.ny-box { background: var(--ev-bg); border-color: var(--ev-border); }
+.ny-message { font-size: 0.8rem; color: var(--muted); margin: -2px 0 10px; }
+.auth-card.festive-pulse {
+  box-shadow: var(--shadow-lg), 0 0 0 2px var(--accent);
+}
+
+/* Dashboard New Year card: the same rules serve both themes, only the --ev-* colours change */
+.ny-event.snowman-event { background: var(--ev-bg); border-color: var(--ev-border); }
+.ny-event .snowman-visual {
+  align-self: stretch; width: 190px;
+  background: var(--ev-tile); border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.ny-event .snowman-badge, .ny-event .snowman-caption { color: #fff; }
+.ny-event .snowman-art { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28)); }
+.ny-event .festive-pill, .xmas-sparkle-btn { background: var(--ev-pill); color: var(--ev-pill-text); }
+.ny-event .app-xmas-countdown { background: var(--ev-inner); border-color: var(--ev-border); }
+.ny-event .xmas-timer-grid .xmas-unit strong, .ny-box .xmas-timer-grid .xmas-unit strong { color: var(--gold); }
+@media (max-width: 768px) { .ny-event .snowman-visual { width: 100%; } }

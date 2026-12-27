@@ -1,0 +1,9 @@
+pocketbase.exe
+pb_data/
+# assistant secrets
+assistant/credentials.json
+assistant/token.json
+assistant/.env
+__pycache__/
+assistant/web_credentials.json
+assistant/user_tokens/
