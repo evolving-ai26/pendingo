@@ -1,6 +1,6 @@
 # Step 1: fetch the Linux version of PocketBase (your pocketbase.exe only runs on Windows).
 FROM alpine:3.20 AS pb
-ARG PB_VERSION=0.43.0
+ARG PB_VERSION=0.40.6
 RUN wget -q https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip -O /pb.zip && unzip /pb.zip pocketbase -d /out
 
 # Step 2: the real image: Python + Caddy + PocketBase + our code.
