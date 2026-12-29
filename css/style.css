@@ -353,7 +353,30 @@ main { flex: 1; padding: 24px; max-width: 1240px; width: 100%; margin: 0 auto; }
 }
 .search-box { flex: 1; max-width: 380px; }
 .topbar-date { color: var(--muted); font-size: 0.88rem; margin-left: auto; }
-.menu-toggle { display: none; }
+
+/* ===== 4b. FOLDABLE SIDEBAR (desktop only; phones keep the slide-in drawer) ===== */
+@media (min-width: 901px) {
+  .sidebar { overflow-x: hidden; }   /* its width animation lives in motion.css */
+  .main-wrap { transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  body.sidebar-collapsed .sidebar { width: 76px; padding-inline: 12px; }
+  body.sidebar-collapsed .main-wrap { margin-left: 76px; }
+  body.sidebar-collapsed .logo { justify-content: center; padding-inline: 0; }
+  body.sidebar-collapsed .nav-item,
+  body.sidebar-collapsed .logout-btn { justify-content: center; padding-inline: 0; position: relative; }
+  body.sidebar-collapsed .nav-item:hover { transform: none; }
+  body.sidebar-collapsed .sidebar-profile { justify-content: center; padding: 0; }
+
+  /* Hide text visually but keep it for screen readers */
+  body.sidebar-collapsed .logo-text,
+  body.sidebar-collapsed .profile-info,
+  body.sidebar-collapsed .nav-label,
+  body.sidebar-collapsed .nav-item > span:not(.nav-badge) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  /* The new-task badge sits on the icon's corner */
+  body.sidebar-collapsed .nav-badge { position: absolute; top: 2px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.6rem; }
+}
 
 .icon-btn {
   position: relative;
@@ -699,6 +722,13 @@ label { font-size: 0.85rem; font-weight: 600; }
 .cal-cell small { font-size: 0.65rem; }
 .cal-blank { visibility: hidden; }
 
+/* Calendar drag & drop */
+.cal-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+#selectedDateTasks .task[draggable="true"] { cursor: grab; }
+#selectedDateTasks .task.dragging { opacity: 0.45; cursor: grabbing; }
+.cal-grid.drag-active .cal-cell:not(.cal-blank) { outline: 1px dashed var(--border); }
+.cal-cell.drop-target { outline: 2px dashed var(--accent) !important; background: rgba(var(--accent-rgb), 0.14); transform: scale(1.06); }
+
 /* ===== 10. AI CHAT ===== */
 .chat { display: flex; flex-direction: column; }
 .chat-messages { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px; }
@@ -827,7 +857,7 @@ label { font-size: 0.85rem; font-weight: 600; }
 .optional { color: var(--muted); font-weight: 400; }
 .quick-add-bar .quick-time { flex: 0 0 auto; width: 130px; background: var(--bg); border: 1px solid var(--border); }
 .focus-alerts { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-.proto-tag { font-size: 0.66rem; font-weight: 700; color: var(--muted); border: 1px dashed var(--muted); border-radius: 999px; padding: 2px 8px; }
+.focus-toggle[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
 
 .tag.new { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-weight: 700; }
 

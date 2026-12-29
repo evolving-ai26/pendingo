@@ -37,7 +37,86 @@ function renderFocusClock() {
   $('focusClock').textContent = `${mins}:${secs}`;
 }
 
+/* ---- Timer-end alerts: Alarm (sound) and Notify (desktop notification) ---- */
+let audioCtx = null;
+// Browsers only allow sound after a click, so the audio engine is created/woken during one.
+function unlockAudio() {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+}
+
+/** Three soft beeps, made in code (no sound file needed). */
+function playChime(beeps = 3) {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime + 0.05;
+  for (let i = 0; i < beeps; i++) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = i === beeps - 1 ? 1046 : 784;          // G5, G5, then C6
+    const start = t0 + i * 0.28;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);   // quick fade in/out = no clicks
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + 0.26);
+  }
+}
+
+function syncFocusAlertButtons() {
+  const prefs = loadPrefs();
+  const notifyOk = 'Notification' in window && Notification.permission === 'granted';
+  $('focusAlarmBtn')?.setAttribute('aria-pressed', String(prefs.focusAlarm));
+  $('focusNotifyBtn')?.setAttribute('aria-pressed', String(prefs.focusNotify && notifyOk));
+}
+
+function setFocusPref(key, value) {
+  const prefs = loadPrefs();
+  prefs[key] = value;
+  savePrefs(prefs);
+  syncFocusAlertButtons();
+}
+
+$('focusAlarmBtn')?.addEventListener('click', () => {
+  const on = !loadPrefs().focusAlarm;
+  setFocusPref('focusAlarm', on);
+  if (on) { unlockAudio(); playChime(1); }                       // a short preview so you know the volume
+  showToast(on ? 'Alarm on: a chime plays when the timer ends' : 'Alarm off');
+});
+
+$('focusNotifyBtn')?.addEventListener('click', async () => {
+  if (!('Notification' in window)) return showToast('This browser does not support notifications.', true);
+  if (loadPrefs().focusNotify && Notification.permission === 'granted') {
+    setFocusPref('focusNotify', false);
+    return showToast('Notifications off');
+  }
+  const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (permission !== 'granted') {
+    setFocusPref('focusNotify', false);
+    return showToast('Notifications are blocked. Allow them in your browser\'s site settings.', true);
+  }
+  setFocusPref('focusNotify', true);
+  showToast('Notify on: you\'ll get a desktop alert when the timer ends');
+});
+
+function alertFocusEnd(wasBreak) {
+  const prefs = loadPrefs();
+  const text = wasBreak ? 'Break over. Back to work!' : 'Focus session complete! Time for a break.';
+  if (prefs.focusAlarm) playChime();
+  if (prefs.focusNotify && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification('Pendingo', { body: text, tag: 'pendingo-focus', icon: 'assets/logo.svg' });
+      n.onclick = () => { window.focus(); showSection('dashboard'); n.close(); };
+    } catch {}
+  }
+  return text;
+}
+
 $('focusStartBtn')?.addEventListener('click', () => {
+  unlockAudio();
   if (focusInterval) {
     clearInterval(focusInterval);
     focusInterval = null;
@@ -57,7 +136,7 @@ $('focusStartBtn')?.addEventListener('click', () => {
       renderFocusClock();
       $('focusStartBtn').textContent = 'Start';
       fireConfetti();
-      showToast(focusIsBreak ? 'Break over. Back to work!' : 'Focus session complete!');
+      showToast(alertFocusEnd(focusIsBreak));
     }
   }, 1000);
 });
@@ -80,7 +159,3 @@ $('focusModeSwitch')?.addEventListener('click', () => {
   $('focusStartBtn').textContent = 'Start';
   renderFocusClock();
 });
-
-// Prototype preview: shows that focus alerts are planned. Nothing rings or notifies yet.
-document.querySelectorAll('[data-focus-preview]').forEach(btn => btn.addEventListener('click', () =>
-  showToast(`${btn.dataset.focusPreview} when focus ends: prototype preview, not active yet.`)));

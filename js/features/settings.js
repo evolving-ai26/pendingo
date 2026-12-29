@@ -39,6 +39,7 @@ function applyUserAndSettings() {
   $('setCelebrate').checked = prefs.celebrations;
   $('setNotif').checked = prefs.notifications;
   $('setNewTaskAlerts').checked = prefs.newTaskAlerts;
+  syncFocusAlertButtons();
   $('infoServer').textContent = PB_URL.replace(/^https?:\/\//, '');
   if (!$('taskId').value) resetTaskForm();
 }

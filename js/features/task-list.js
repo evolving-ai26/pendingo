@@ -69,7 +69,13 @@ $('taskList')?.addEventListener('click', async event => {
     if (ok) {
       try {
         await deleteTask(task.id, card);
-        showToast('Task deleted');
+        showToast('Task deleted', false, {
+          label: 'Undo',
+          onClick: async () => {
+            try { await restoreTask(task); showToast('Task restored'); }
+            catch (err) { showToast('Could not restore: ' + err.message, true); }
+          }
+        });
       } catch (err) {
         showToast('Delete failed: ' + err.message, true);
       }
@@ -123,6 +129,18 @@ function resetTaskForm() {
   $('taskCancel').hidden = true;
 }
 $('taskCancel')?.addEventListener('click', resetTaskForm);
+
+/** Go to My Tasks with a fresh "Add a task" form, optionally pre-filled, cursor in the title. */
+function openNewTaskForm({ title = '', category } = {}) {
+  resetTaskForm();                       // clean "Add" mode, even if an edit was half-done
+  $('taskTitle').value = title;
+  if (category) $('taskCategory').value = category;
+  showSection('tasks');
+  $('taskForm').scrollIntoView({ behavior: Motion.reduced() ? 'auto' : 'smooth', block: 'center' });
+  const input = $('taskTitle');
+  input.focus({ preventScroll: true });
+  input.setSelectionRange(title.length, title.length);   // cursor at the end
+}
 
 $('taskForm')?.addEventListener('submit', guarded(async () => {
   const title = $('taskTitle').value.trim();

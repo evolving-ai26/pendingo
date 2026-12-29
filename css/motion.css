@@ -282,7 +282,7 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px 
 /* Sidebar backdrop: fade instead of display toggle */
 .sidebar-backdrop { display: block; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
 .sidebar-backdrop.show { opacity: 1; visibility: visible; transition-delay: 0s; }
-.sidebar { transition: transform 0.45s var(--ease-out); }
+.sidebar { transition: transform 0.45s var(--ease-out), width 0.3s var(--ease-out), padding 0.3s var(--ease-out); }
 
 /* Notification dropdown */
 .notif-panel { transform-origin: top right; animation: popIn 0.28s var(--ease-spring); }
@@ -363,6 +363,14 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px 
   background: rgba(255, 255, 255, 0.24); font-size: 0.75rem; font-weight: 700;
 }
 .toast.error::before { content: "!"; }
+/* Toast with a button (Undo): it must take clicks while shown */
+.toast.has-action { pointer-events: auto; gap: 14px; }
+.toast-action {
+  margin-left: auto; padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; cursor: pointer;
+}
+.toast-action:hover { background: rgba(255, 255, 255, 0.34); }
+.toast-action:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ---------- 14. CONFIRM DIALOG ---------- */
 .dialog-backdrop {
@@ -405,5 +413,4 @@ input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px 
 /* ---------- 17. SPECIFICITY FIXES (earlier rules were overridden by later ones) ---------- */
 .btn.logout-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; }
 .btn.logout-btn:hover { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.45); }
-.icon-btn.menu-toggle { display: none; }
-@media (max-width: 900px) { .icon-btn.menu-toggle { display: grid; } }
+.icon-btn.menu-toggle { display: grid; }   /* shown on all screens: folds the sidebar on desktop, opens the drawer on phones */

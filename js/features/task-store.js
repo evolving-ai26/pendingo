@@ -125,6 +125,38 @@ async function deleteTask(taskId, cardEl) {
   refreshAll();
 }
 
+/** Undo a delete: re-create the task with its old fields (and its old id when the server allows). */
+async function restoreTask(task) {
+  const payload = {
+    title: task.title, category: task.category, priority: task.priority,
+    due: task.due || '', due_time: task.due_time || '',
+    completed: Boolean(task.completed), completed_At: completedOn(task), owner: pb.record.id
+  };
+  localWrites++;                         // so the real-time echo isn't announced as "from the Assistant"
+  try {
+    let created;
+    try { created = await pb.collection('tasks').create({ ...payload, id: task.id }); }
+    catch { created = await pb.collection('tasks').create(payload); }   // id refused: new id, same task
+    upsertTask(created);
+    logActivity('undo', created.title, 'Restored');
+    refreshAll();
+    return created;
+  } finally {
+    setTimeout(() => localWrites--, 1500);
+  }
+}
+
+/** Move a task to another day (calendar drag & drop). */
+async function rescheduleTask(taskId, due) {
+  const task = tasks.find(t => t.id === taskId);
+  if (!task || task.due === due) return null;
+  const updated = await pb.collection('tasks').update(taskId, { due });
+  upsertTask(updated);
+  logActivity('edit', task.title, 'Moved to ' + prettyDate(due));
+  refreshAll();
+  return updated;
+}
+
 async function fetchTasksFromPB({ silent = false } = {}) {
   if (!pb.isValid) return;
   const userId = pb.record.id;

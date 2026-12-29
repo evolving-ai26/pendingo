@@ -22,7 +22,9 @@ function getUserDisplayName() {
 const DEFAULT_PREFS = {
   notifications: true,
   newTaskAlerts: true,
-  celebrations: true
+  celebrations: true,
+  focusAlarm: false,    // focus timer: play a sound at 00:00
+  focusNotify: false    // focus timer: desktop notification at 00:00
 };
 
 const TASK_DEFAULTS = { category: 'Work', priority: 'Medium' };

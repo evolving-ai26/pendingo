@@ -11,9 +11,7 @@ function setSparkles(on) {
 
 function syncSparkleControls() {
   const auth = $('authSparkleToggle');
-  const app = $('appSparkleToggle');
   if (auth) { auth.textContent = sparklesEnabled ? 'Sparkles on' : 'Sparkles off'; auth.setAttribute('aria-pressed', sparklesEnabled); }
-  if (app) { app.textContent = sparklesEnabled ? 'Sparkles: on' : 'Sparkles: off'; app.setAttribute('aria-pressed', sparklesEnabled); }
   if ($('setSparkles')) $('setSparkles').checked = sparklesEnabled;
 }
 
@@ -75,10 +73,6 @@ function initSparkles() {
 }
 
 $('authSparkleToggle')?.addEventListener('click', () => setSparkles(!sparklesEnabled));
-$('appSparkleToggle')?.addEventListener('click', () => {
-  setSparkles(!sparklesEnabled);
-  showToast(sparklesEnabled ? 'Sparkles turned on' : 'Sparkles paused');
-});
 
 /* ---------- 4. NEW YEAR COUNTDOWN ---------- */
 // Counts down to Jan 1. During the first week of January it switches to a "Happy New Year" message.
@@ -189,22 +183,5 @@ $('fireworksBtn')?.addEventListener('click', () => {
   showToast(`🎆 Happy New Year! Here's to ${getNewYearState().year}.`);
 });
 
-$('addResolutionBtn')?.addEventListener('click', guarded(async () => {
-  if (!pb.isValid) return;
-  const ideas = [
-    '🎯 Write down my top 3 goals for the year',
-    '🎯 Set up a weekly review routine',
-    '🎯 Plan a monthly learning goal',
-    '🎯 Schedule a health check-in habit',
-    '🎯 Clear the backlog before the first sprint'
-  ];
-  const existing = new Set(tasks.map(t => t.title));
-  const title = ideas.find(i => !existing.has(i)) || ideas[tasks.length % ideas.length];
-  try {
-    await createTask({ title, category: 'Personal', priority: 'Medium', due: addDays(1) });
-    fireConfetti();
-    showToast('Resolution added as a task!');
-  } catch (err) {
-    showToast('Could not add resolution: ' + err.message, true);
-  }
-}));
+// Opens the "Add a task" form ready for a resolution. The 🎯 prefix keeps it counted on the dashboard.
+$('addResolutionBtn')?.addEventListener('click', () => openNewTaskForm({ title: '🎯 ', category: 'Personal' }));

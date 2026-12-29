@@ -154,7 +154,7 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar" aria-label="Sidebar">
-      <div class="logo"><span class="logo-icon"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span> Pendingo</div>
+      <div class="logo"><span class="logo-icon"><svg class="mark" aria-hidden="true"><use href="#i-mark"/></svg></span> <span class="logo-text">Pendingo</span></div>
 
       <nav aria-label="Main navigation">
         <button class="nav-item active" data-section="dashboard"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg> <span>Dashboard</span></button>
@@ -174,7 +174,7 @@
             <small id="sideEmail">user@example.com</small>
           </div>
         </div>
-        <button type="button" id="logoutBtn" class="btn logout-btn"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Log Out</button>
+        <button type="button" id="logoutBtn" class="btn logout-btn"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> <span class="nav-label">Log Out</span></button>
       </div>
     </aside>
 
@@ -185,7 +185,7 @@
 
       <!-- TOP BAR -->
       <header class="topbar">
-        <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open or close menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open or close menu" aria-controls="sidebar" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
         <div class="search-box">
           <input type="search" id="globalSearch" placeholder="Search tasks... (Ctrl + K)" aria-label="Search tasks" />
         </div>
@@ -224,11 +224,10 @@
                 <button type="button" id="focusStartBtn" class="btn primary sm">Start</button>
                 <button type="button" id="focusResetBtn" class="btn sm">Reset</button>
               </div>
-              <!-- Prototype only: shows the planned options, nothing rings or notifies yet -->
-              <div class="focus-alerts" role="group" aria-label="When the timer ends (prototype preview)">
-                <button type="button" class="mini-pill" data-focus-preview="Alarm"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Alarm</button>
-                <button type="button" class="mini-pill" data-focus-preview="Notification"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg> Notify</button>
-                <span class="proto-tag">Prototype</span>
+              <!-- On/off toggles: what happens when the timer reaches 00:00 -->
+              <div class="focus-alerts" role="group" aria-label="When the timer ends">
+                <button type="button" class="mini-pill focus-toggle" id="focusAlarmBtn" aria-pressed="false" title="Play a sound when the timer ends"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Alarm</button>
+                <button type="button" class="mini-pill focus-toggle" id="focusNotifyBtn" aria-pressed="false" title="Show a desktop notification when the timer ends"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg> Notify</button>
               </div>
             </div>
           </div>
@@ -258,13 +257,12 @@
               </div>
 
               <p class="snowman-desc">
-                Turn your resolutions into real tasks, launch a fireworks burst, or switch the sparkles off any time.
+                Turn your resolutions into real tasks or launch a fireworks burst.
               </p>
 
               <div class="snowman-actions">
                 <button type="button" id="fireworksBtn" class="btn primary sm">Launch fireworks</button>
                 <button type="button" id="addResolutionBtn" class="btn sm">Add resolution task</button>
-                <button type="button" id="appSparkleToggle" class="btn sm" aria-pressed="true">Sparkles: on</button>
               </div>
             </div>
           </article>
@@ -552,7 +550,7 @@
                   <div><dt>What it does</dt><dd>Plan, prioritise and track tasks with a dashboard, calendar, focus timer and analytics.</dd></div>
                   <div><dt>Assistant</dt><dd>Adds, completes, reopens and deletes tasks from chat, in the app or from the desktop assistant.</dd></div>
                   <div><dt>Backend</dt><dd>PocketBase. Only you can read or change your tasks.</dd></div>
-                  <div><dt>Shortcuts</dt><dd><kbd>Ctrl</kbd> + <kbd>K</kbd> search tasks · <kbd>Esc</kbd> close dialogs</dd></div>
+                  <div><dt>Shortcuts</dt><dd><kbd>Ctrl</kbd> + <kbd>K</kbd> search tasks · <kbd>N</kbd> new task · <kbd>Esc</kbd> close dialogs &amp; menu</dd></div>
                   <div><dt>Version</dt><dd>1.2</dd></div>
                 </dl>
               </article>

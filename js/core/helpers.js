@@ -3,6 +3,12 @@ function toDateStr(d = new Date()) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+/** '2026-12-29' → 'Tue, Dec 29, 2026'. Built in local time (new Date('2026-12-29') would be UTC). */
+function prettyDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 function addDays(n) {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -40,12 +46,23 @@ function timeAgo(date) {
 const completedOn = task => task.completed_At || task.completedAt || '';
 
 let toastTimer;
-function showToast(message, isError = false) {
+/** action = { label, onClick } adds a button (e.g. Undo) and keeps the toast up longer. */
+function showToast(message, isError = false, action = null) {
   const toast = $('toast');
   toast.textContent = message;
-  toast.className = 'toast show' + (isError ? ' error' : '');
+  toast.className = 'toast show' + (isError ? ' error' : '') + (action ? ' has-action' : '');
+  if (action) {
+    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'toast-action', textContent: action.label });
+    btn.addEventListener('click', () => { hideToast(); action.onClick(); }, { once: true });
+    toast.append(btn);
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  toastTimer = setTimeout(hideToast, action ? 6000 : 2800);
+}
+function hideToast() {
+  const toast = $('toast');
+  toast.classList.remove('show', 'has-action');
+  toast.querySelector('.toast-action')?.remove();   // a hidden button must not stay clickable/focusable
 }
 
 /* ---------- CELEBRATION EFFECTS (confetti + fireworks) ----------
